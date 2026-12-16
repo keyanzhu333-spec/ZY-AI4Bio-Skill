@@ -1,0 +1,6 @@
+Target,Uniprot ID,Probability*
+Demo complex,U01&U02,0.35
+Demo repeated,U01,0.15
+Demo conflict,U03,0.42
+Demo species,U04,0.1
+Demo zero,U07,0

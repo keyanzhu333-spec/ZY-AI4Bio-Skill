@@ -1,0 +1,5 @@
+preferredName_A	preferredName_B	ncbiTaxonId	score
+SIM1	SIM2	9606	0.4
+SIM2	SIM1	9606	0.6
+SIM2	SIM3	9606	0.39
+SIM2	SIM2	9606	0.99

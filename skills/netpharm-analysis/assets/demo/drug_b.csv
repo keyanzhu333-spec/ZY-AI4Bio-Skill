@@ -1,0 +1,4 @@
+Target,Uniprot ID,Probability*
+Demo B,U05,0.16
+Demo unmatched,U06,0.01
+Demo B low disease,U08,0.03

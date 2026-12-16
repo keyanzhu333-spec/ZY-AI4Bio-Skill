@@ -63,7 +63,7 @@ def prepare_skill(name: str, staged: Path, previous: Path | None) -> None:
     (staged / ".zy-ai4bio-install.json").write_text(json.dumps({
         "schema_version": 1,
         "skill": name,
-        "source": "https://github.com/keyanzhu333-spec/zhuying-ai4bio",
+        "source": "https://github.com/keyanzhu333-spec/ZY-AI4Bio-Skill",
         "commit": commit,
         "installed_utc": datetime.now(timezone.utc).isoformat(),
     }, indent=2) + "\n", encoding="utf-8")

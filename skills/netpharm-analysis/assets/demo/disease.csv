@@ -1,0 +1,12 @@
+Synthetic example
+Copyright example only
+
+Symbol,Type,Relevance Score
+OLD1,Protein Coding,12
+SIM1,Protein Coding,15
+SIM2,Protein Coding,11
+SIM3,Protein Coding,21
+SIM8,Protein Coding,10
+SIM7,Non Coding,60
+SIM7,Protein Coding,11
+COLLISION,Protein Coding,30

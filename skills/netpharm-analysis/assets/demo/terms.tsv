@@ -1,0 +1,4 @@
+category	term	description	ncbiTaxonId	preferredNames	number_of_genes	number_of_genes_in_background	fdr	p_value
+Process	GO_DEMO	Synthetic process	9606	SIM1,SIM3	2	20	0.01	0.001
+Component	CC_DEMO	Synthetic boundary	9606	SIM2	1	10	0.05	0.001
+KEGG	PATH_DEMO	Synthetic pathway	9606	SIM2,SIM3	2	100	0.02	0.005

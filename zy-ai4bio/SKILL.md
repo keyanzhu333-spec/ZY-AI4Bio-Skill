@@ -2,9 +2,9 @@
 name: zy-ai4bio
 display_name: ZY-AI4Bio 生信科研工作流
 display_name_en: ZY-AI4Bio Biology Workflow Router
-description: AI-for-biology workflow router that coordinates Codex skills for docking, screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases, and literature, plus Windows/WSL2 environment setup. Use for broad or multi-step structural biology and drug-discovery tasks, or when a Windows user needs the local scientific workflows prepared under WSL2.
-description_zh: 面向结构生物学与药物发现的 AI 工作流路由器，协调分子对接、虚拟筛选、复合物预测、分子动力学、抗体建模、可视化、数据库与文献检索等子技能，并支持 Windows/WSL2 环境搭建。适用于宽泛或多步骤的生信与药物发现任务。
-description_en: AI-for-biology workflow router coordinating molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases and literature skills, plus Windows/WSL2 setup. Use for broad or multi-step structural biology and drug-discovery tasks.
+description: AI-for-biology workflow router that coordinates Codex skills for network pharmacology, docking, screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases, and literature, plus Windows/WSL2 environment setup. Use for broad or multi-step structural biology and drug-discovery tasks, or when a Windows user needs the local scientific workflows prepared under WSL2.
+description_zh: 面向结构生物学与药物发现的 AI 工作流路由器，协调网络药理学、分子对接、虚拟筛选、复合物预测、分子动力学、抗体建模、可视化、数据库与文献检索等子技能，并支持 Windows/WSL2 环境搭建。适用于宽泛或多步骤的生信与药物发现任务。
+description_en: AI-for-biology workflow router coordinating human network pharmacology, molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases and literature skills, plus Windows/WSL2 setup. Use for broad or multi-step structural biology and drug-discovery tasks.
 category: 科研/生物
 version: 1.0.0
 author: 小猪莹(keyanzhu999)
@@ -31,6 +31,7 @@ For a Windows user who needs Linux-oriented local computation, use `zy-ai4bio-ws
 
 Read `references/skill-map.md` when the task is broad, ambiguous, or involves more than one biology workflow.
 
+- For human network pharmacology (网药/网络药理学), drug–disease target overlap, STP and GeneCards table cleanup, STRING association networks, GO/KEGG enrichment, or redrawing the eight-figure gallery, use `netpharm-analysis`. Keep experimental activity separate from predicted targets. For an existing analysis, use the offline redraw entry point and a new output folder.
 - For protein-small molecule blind docking with NVIDIA DiffDock API, use `diffdock`.
 - For large ligand-library virtual screening with local UniDock-Pro, use `unidock-vscreen`.
 - For reverse virtual screening of one small molecule against many protein targets, use `reverse-target-vscreen` to coordinate Open Babel, UniDock-Pro, GNINA, DiffDock, Chai-1, PLIP, and structure inspection.

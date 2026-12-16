@@ -1,0 +1,4 @@
+interface:
+  display_name: "网络药理学分析"
+  short_description: "追溯共同靶点，分析蛋白网络与通路富集，生成课程同款八图和矢量图集"
+  default_prompt: "用 $netpharm-analysis 分析当前课题，按课程八图样式生成科研配图并核对数据。"

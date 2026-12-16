@@ -6,6 +6,7 @@ Use this map to choose the right installed child skill. Prefer the narrowest ski
 
 | Need | Use skill | Notes |
 |---|---|---|
+| Human network pharmacology (网络药理学), compound–disease gene overlap, STRING PPI topology, cytoHubba score checks, GO/KEGG or eight-figure redraw | `netpharm-analysis` | Use the study's STP, GeneCards and identifier tables. Work offline with matching input snapshots or use authorized public APIs. An existing analysis can be replotted with `scripts/plots.py` inside this child skill. |
 | Protein-small molecule docking, blind binding pose prediction, DiffDock via NVIDIA NIM | `diffdock` | Requires NVIDIA API key. Outputs docking poses, confidence, PLIP interactions, PyMOL images, and bilingual reports. |
 | Large ligand-library virtual screening with local UniDock-Pro, receptor PDBQT, ligand PDBQT directory or index, top-hit ranking | `unidock-vscreen` | Use for GPU batch screening and hit prioritization. Requires a local `udp` executable via `UNIDOCK_PRO_BIN`, `PATH`, or `--udp`. |
 | Reverse virtual screening, target fishing, off-target prediction, one compound against many protein receptors | `reverse-target-vscreen` | Open Babel preparation, UniDock-Pro primary screen, GNINA top-fraction rescoring, DiffDock unknown-pocket checks, Chai-1 final validation, and PLIP/structure inspection. Requires a receptor/pocket manifest. |

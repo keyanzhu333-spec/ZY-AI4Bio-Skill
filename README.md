@@ -2,7 +2,7 @@
 
 **微信：keyanzhu999｜相关科研工作台后续更新。**
 
-**面向结构生物学与药物发现的 Codex 技能集。** 从蛋白和配体准备，到分子对接、虚拟筛选、相互作用分析、分子动力学与文献查询，ZY-AI4Bio 根据研究任务选择相应技能，并保留输入、参数和结果。
+**面向结构生物学与药物发现的 Codex 技能集。** 从蛋白和配体准备，到网络药理学、分子对接、虚拟筛选、相互作用分析、分子动力学与文献查询，ZY-AI4Bio 根据研究任务选择相应技能，并保留输入、参数和结果。
 
 ZY-AI4Bio 是工作流入口，不是新的对接算法或实验验证方法。仓库提供技能说明和脚本；科学软件、模型权重、API 凭据及大型化合物库需另行准备。
 
@@ -10,6 +10,7 @@ ZY-AI4Bio 是工作流入口，不是新的对接算法或实验验证方法。�
 
 | 研究任务 | 仓库内技能 | 需要另行准备 |
 | --- | --- | --- |
+| 人源网络药理学、共同靶点溯源、PPI 与 GO/KEGG 八图 | [`netpharm-analysis`](skills/netpharm-analysis/SKILL.md) | Python 3.10+、技能依赖及本课题原表，支持离线模拟 |
 | 蛋白-小分子盲对接 | `diffdock` | NVIDIA DiffDock API 凭据 |
 | 已知口袋对接、CNN 复评分、互作图 | `gnina-dock` | GNINA；绘图和互作分析需 PyMOL、PLIP |
 | 小分子库 GPU 虚拟筛选 | `unidock-vscreen` | UniDock-Pro `udp`、受体和配体 PDBQT |
@@ -24,6 +25,19 @@ ZY-AI4Bio 是工作流入口，不是新的对接算法或实验验证方法。�
 | Windows 环境检测与 WSL2 准备 | `zy-ai4bio-wsl2-setup` | 首次安装或转换 WSL 时需 Windows 管理员权限，可能需要重启 |
 
 `zy-ai4bio` 是上述技能的统一路由。数据库查询、序列查看和结构查看还可与 Codex 中另行安装的生命科学数据库、文献和查看器技能协同使用；这些插件不随本仓库安装。
+
+## 网络药理学与八图绘制
+
+用 `$netpharm-analysis` 分析药物和疾病的共同候选基因，或从已完成的批次离线重绘。可处理单体和多成分，保留每条预测的来源、筛选阈值和原表行号。Windows 原生 Python 即可运行。
+
+在仓库根目录用独立 Python 环境试跑随附的模拟数据。输出目录必须是新目录。
+
+```bash
+python -m pip install -r skills/netpharm-analysis/scripts/requirements.txt
+python -B skills/netpharm-analysis/scripts/run.py skills/netpharm-analysis/assets/demo/project.json --out results/netpharm-demo
+```
+
+在 `results/netpharm-demo/09_figures/` 打开 `Figures.pdf` 查看八页图集，`Images.zip` 包含 300 DPI PNG、矢量 PDF 和 SVG。真实课题请按[输入规范](skills/netpharm-analysis/references/inputs.md)准备本课题的药物、疾病及网络数据。缺少结构或没有显著通路时，对应图页会说明原因。详见[八图绘制与重绘](skills/netpharm-analysis/references/figures.md)。
 
 ## Windows 用户
 
@@ -44,8 +58,8 @@ WSL2 准备完成后，在 Windows 版 Codex 设置中将 **Agent environment** 
 需要 Python 3.10 或更新版本和 Codex。以下命令在 Linux 或 WSL2 的 shell 中运行；Windows 环境准备见上节：
 
 ```bash
-git clone https://github.com/keyanzhu333-spec/zhuying-ai4bio.git
-cd zhuying-ai4bio
+git clone https://github.com/keyanzhu333-spec/ZY-AI4Bio-Skill.git
+cd ZY-AI4Bio-Skill
 python3 scripts/install_skills.py --list
 python3 scripts/install_skills.py --dry-run
 python3 scripts/install_skills.py
@@ -83,6 +97,8 @@ GROMACS 小水盒实跑测试。自动测试模板尚需有工作流权限的账
 
 在 Codex 中可以这样描述任务：
 
+> 用我的 SwissTargetPrediction 和 GeneCards 原表做网络药理学分析，核对人源基因映射，输出共同靶点、STRING 网络和 GO、KEGG 富集图。
+
 > 用 EGFR 蛋白和阿司匹林探索可能的结合构象，保存结构、相互作用图和计算参数。
 
 > 用准备好的受体 PDBQT 和配体库 `ligand_index.txt` 运行 UniDock-Pro 筛选，列出得分靠前的候选物与失败记录。
@@ -97,7 +113,7 @@ GROMACS 小水盒实跑测试。自动测试模板尚需有工作流权限的账
 
 ```text
 zy-ai4bio/                Codex 工作流路由
-skills/                   12 个可独立安装的子技能
+skills/                   13 个可独立安装的子技能
 scripts/install_skills.py 安装器
 scripts/check_environment.py 跨机器运行环境诊断
 config/                   工具路径与外部资源配置样例（不含密钥）

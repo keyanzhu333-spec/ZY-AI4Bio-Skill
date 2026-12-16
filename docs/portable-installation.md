@@ -71,6 +71,7 @@ each research project.
 | `chai1-complex` | Upstream supports Linux, Python >=3.10 and a compatible CUDA GPU. Install `python -m pip install chai_lab==0.6.1`; verify `chai-lab fold --help`. Set `CHAI_DOWNLOADS_DIR` for weights. A CPU CLI option is not a promise of practical CPU inference. |
 | `gromacs-md` | Install GROMACS (for example a CPU build with `conda create -n zy-gromacs -c conda-forge gromacs python=3.11 matplotlib`), activate it, run `check_gromacs.py`. GPU builds must match the machine's driver. |
 | `igfold` | Follow IgFold's upstream environment and checkpoint instructions. Install numbering/refinement dependencies only when those features are requested. Run `predict_fab.py` with the environment's Python. |
+| `netpharm-analysis` | Native Python 3.10+ on Windows or Linux. From the child skill directory, install `python -m pip install -r scripts/requirements.txt`, then run `python -B scripts/selftest.py`. Use `python -B scripts/run.py assets/demo/project.json --out ../netpharm-demo` for the offline synthetic gallery. Cytoscape is optional for reading previously exported cytoHubba results. |
 | `literature-skill` | Python standard library; verify the RSS URL is reachable. No local GPU or separate scientific engine needed. |
 | `zy-ai4bio`, `zy-ai4bio-wsl2-setup` | Python installer/diagnostic; Windows PowerShell for WSL setup. The installed bootstrap accepts the cloned repository root as its first argument. |
 

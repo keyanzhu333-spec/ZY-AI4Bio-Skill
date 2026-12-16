@@ -1,0 +1,16 @@
+{
+  "title": "Demo mixture and example disease",
+  "notes": "SIMULATED. The small structures illustrate plotting only. All associations and enrichment records are fictional.",
+  "disease": "Example disease",
+  "compounds": [
+    {"id":"A","name":"Demo A","smiles":"CCO","herbs":["Source1","Source2"],"stp":"drug_a.csv"},
+    {"id":"B","name":"Demo B","smiles":"CC(=O)O","herbs":["Source1"],"stp":"drug_b.csv"}
+  ],
+  "genecards":"disease.csv",
+  "hgnc":"symbols.tsv",
+  "uniprot":["proteins.tsv"],
+  "stp_gt":0,"disease_gt":10,"score":0.4,"fdr":0.05,"top_n":10,
+  "string":"files","source_score":0.3,"string_genes":"input.txt",
+  "network":"links.tsv","enrichment":"terms.tsv",
+  "plots":true,"chembl":false
+}

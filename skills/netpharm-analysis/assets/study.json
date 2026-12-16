@@ -1,0 +1,23 @@
+{
+  "title": "Compound and disease",
+  "disease": "Disease name",
+  "species": 9606,
+  "compounds": [
+    {"id": "M1", "name": "Compound name", "role": "study", "stp": "raw/SwissTargetPrediction.csv"}
+  ],
+  "genecards": "raw/GeneCards.csv",
+  "hgnc": "raw/hgnc_complete_set.txt",
+  "uniprot": ["raw/uniprot.tsv"],
+  "chembl": false,
+  "string": "off",
+  "plots": true,
+  "highlight_gt": 0.1,
+  "highlight_pathway": "",
+  "stp_gt": 0,
+  "disease_gt": 10,
+  "stp_sensitivity": [0, 0.05, 0.1, 0.2, 0.3],
+  "disease_sensitivity": [1, 5, 10, 15, 20],
+  "score": 0.4,
+  "fdr": 0.05,
+  "top_n": 10
+}

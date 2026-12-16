@@ -27,6 +27,27 @@ def main(module, arguments):
 
 
 class InstallationTests(unittest.TestCase):
+    def test_netpharm_installs_with_router_and_offline_assets(self):
+        installer = load("scripts/install_skills.py")
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary)
+            args = ["--target", target, "--skills", "zy-ai4bio", "netpharm-analysis"]
+            self.assertEqual(main(installer, args), 0)
+            for relative in ("SKILL.md", "references/skill-map.md"):
+                entry = (target / "zy-ai4bio" / relative).read_text(encoding="utf-8")
+                self.assertIn("netpharm-analysis", entry)
+            child = target / "netpharm-analysis"
+            for relative in ("scripts/run.py", "scripts/plots.py", "scripts/gallery/theme.py",
+                             "scripts/requirements.txt", "references/figures.md", "agents/openai.yaml"):
+                self.assertTrue((child / relative).is_file(), relative)
+            demo = child / "assets/demo"
+            config = json.loads((demo / "project.json").read_text(encoding="utf-8"))
+            inputs = [config[k] for k in ("hgnc", "genecards", "string_genes", "network", "enrichment")]
+            inputs.extend(config["uniprot"])
+            inputs.extend(c["stp"] for c in config["compounds"] if c.get("role", "study") == "study")
+            for name in inputs:
+                self.assertTrue((demo / name).is_file(), name)
+
     def test_install_all_is_self_contained_and_excludes_runtime(self):
         installer = load("scripts/install_skills.py")
         with tempfile.TemporaryDirectory(prefix="portable install ") as temporary:

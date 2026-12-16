@@ -1,0 +1,6 @@
+hgnc_id	symbol	status	prev_symbol	alias_symbol	uniprot_ids
+DEMO:1	SIM1	Approved	OLD1	COLLISION	U01
+DEMO:2	SIM2	Approved		COLLISION	U02
+DEMO:3	SIM3	Approved			U05
+DEMO:7	SIM7	Approved			U07
+DEMO:8	SIM8	Approved			U08
