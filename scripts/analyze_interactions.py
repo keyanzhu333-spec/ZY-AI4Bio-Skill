@@ -375,6 +375,13 @@ def main():
     ap.add_argument("--docking_dir", help="Docking output dir (for report; auto-detected if omitted)")
     ap.add_argument("--gene_label", help="Gene/protein name to use in the report")
     ap.add_argument("--accession", default="N/A", help="UniProt accession for the report")
+    # Repository checkouts share this helper. The installer puts it beside this script.
+    from pathlib import Path
+    if not Path(__file__).with_name("ligplus.py").is_file():
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+    import ligplus
+    ligplus.add_options(ap)
+    ap.add_argument("--ligplus-only", action="store_true", help="Render a docked ligand without PLIP or PyMOL")
     args = ap.parse_args()
 
     # Resolve protein
@@ -398,6 +405,12 @@ def main():
         sys.exit(f"ERROR: 配体文件不存在: {args.ligand}")
 
     os.makedirs(args.out_dir, exist_ok=True)
+
+    if args.ligplus_only:
+        args.ligplus = "required"
+    diagram = ligplus.render(args, args.protein, args.ligand, args.out_dir)
+    if args.ligplus_only:
+        return
 
     # 1. Check PLIP environment
     print("[check] 验证 PLIP 环境...")
@@ -437,6 +450,8 @@ def main():
             os.remove(os.path.join(args.out_dir, f))
 
     # Summary
+    if diagram["status"] == "complete":
+        print("[LigPlot+] " + os.path.join(args.out_dir, diagram["directory"], "ligplot.png"))
     print("\n" + "=" * 60)
     print("分析完成! 结果文件:")
     print("-" * 60)

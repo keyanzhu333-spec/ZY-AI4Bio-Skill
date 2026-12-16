@@ -194,7 +194,9 @@ python scripts/analyze_results.py results/batch/ --export ranking.csv
 ```
 解析所有 confidence 分数，按 High(>0)/Moderate(-1.5~0)/Low(<-1.5) 分级，跨化合物排名。
 
-### 工作流 4：相互作用分析与绘图（PLIP + PyMOL）
+### 工作流 4：相互作用分析与绘图（LigPlot+、PLIP 和 PyMOL）
+
+对已选定的单个对接构象，`analyze_interactions.py` 默认尝试调用本机 LigPlot+ 生成二维相互作用图。只补画二维图时使用 `--protein receptor.pdb --ligand pose.sdf --out_dir interactions --ligplus-only`。查看输出目录下的 `ligplus_pose1/manifest.json`，分别列出 HBPLUS 与 PLIP 的接触判定。安装后详见 `references/ligplus.md`，仓库内见 `docs/ligplus.md`。
 
 对接得到位姿后，用 PLIP 分析蛋白-配体的相互作用（氢键、疏水、π-堆积、盐桥等），并用 PyMOL 出图。
 

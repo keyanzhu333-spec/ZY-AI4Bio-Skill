@@ -35,6 +35,11 @@ LOCAL_RESOURCES = (
 
 def prepare_skill(name: str, staged: Path, previous: Path | None) -> None:
     shutil.copytree(SOURCES[name], staged, ignore=EXCLUDED)
+    if name in {"zy-ai4bio", "gnina-dock", "diffdock"}:
+        (staged / "scripts").mkdir(exist_ok=True)
+        shutil.copy2(REPO / "scripts/ligplus.py", staged / "scripts")
+        (staged / "references").mkdir(exist_ok=True)
+        shutil.copy2(REPO / "docs/ligplus.md", staged / "references")
     if name == "zy-ai4bio":
         (staged / "scripts").mkdir(exist_ok=True)
         shutil.copy2(REPO / "scripts/check_environment.py", staged / "scripts")

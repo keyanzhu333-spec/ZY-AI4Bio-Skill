@@ -593,32 +593,34 @@ def write_rankings(sdf_path: Path, out_dir: Path, skill_dir: Path) -> dict[str, 
     # GNINA can preserve unusual or input-specific valence assignments. Read
     # without RDKit sanitization so score properties are still recoverable;
     # chemical validity remains a separate review gate.
-    supplier = Chem.SDMolSupplier(str(sdf_path), removeHs=False, sanitize=False)
-    for pose_index, mol in enumerate(supplier, start=1):
-        if mol is None:
-            records.append({"pose": pose_index, "valid": False, "name": ""})
-            continue
-        cnn_score = safe_float(get_prop(mol, ("CNNscore", "cnnscore")))
-        cnn_affinity = safe_float(get_prop(mol, ("CNNaffinity", "cnnaffinity")))
-        minimized = safe_float(
-            get_prop(mol, ("minimizedAffinity", "minimized_affinity", "Affinity"))
-        )
-        heavy_atoms = mol.GetNumHeavyAtoms()
-        records.append(
-            {
-                "pose": pose_index,
-                "valid": True,
-                "name": mol.GetProp("_Name") if mol.HasProp("_Name") else f"pose_{pose_index}",
-                "CNNscore": cnn_score,
-                "CNNaffinity": cnn_affinity,
-                "minimizedAffinity": minimized,
-                "heavy_atoms": heavy_atoms,
-                "ligand_efficiency": (-minimized / heavy_atoms)
-                if minimized is not None and heavy_atoms
-                else None,
-                "cnnscore_gt_0.5": cnn_score is not None and cnn_score > 0.5,
-            }
-        )
+    # A Python stream handles Unicode Windows paths on RDKit builds with narrow file APIs.
+    with sdf_path.open("rb") as stream:
+        supplier = Chem.ForwardSDMolSupplier(stream, removeHs=False, sanitize=False)
+        for pose_index, mol in enumerate(supplier, start=1):
+            if mol is None:
+                records.append({"pose": pose_index, "valid": False, "name": ""})
+                continue
+            cnn_score = safe_float(get_prop(mol, ("CNNscore", "cnnscore")))
+            cnn_affinity = safe_float(get_prop(mol, ("CNNaffinity", "cnnaffinity")))
+            minimized = safe_float(
+                get_prop(mol, ("minimizedAffinity", "minimized_affinity", "Affinity"))
+            )
+            heavy_atoms = mol.GetNumHeavyAtoms()
+            records.append(
+                {
+                    "pose": pose_index,
+                    "valid": True,
+                    "name": mol.GetProp("_Name") if mol.HasProp("_Name") else f"pose_{pose_index}",
+                    "CNNscore": cnn_score,
+                    "CNNaffinity": cnn_affinity,
+                    "minimizedAffinity": minimized,
+                    "heavy_atoms": heavy_atoms,
+                    "ligand_efficiency": (-minimized / heavy_atoms)
+                    if minimized is not None and heavy_atoms
+                    else None,
+                    "cnnscore_gt_0.5": cnn_score is not None and cnn_score > 0.5,
+                }
+            )
 
     records.sort(
         key=lambda row: (
@@ -761,6 +763,15 @@ def write_report(
     return report_path
 
 
+def local_ligplus():
+    # Repository checkouts share this helper. The installer puts it beside this script.
+    from pathlib import Path
+    if not Path(__file__).with_name("ligplus.py").is_file():
+        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+    import ligplus
+    return ligplus
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--receptor", type=Path, required=True)
@@ -793,6 +804,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--pose-state", type=int, default=1)
     parser.add_argument("--run-pymol", action="store_true")
     parser.add_argument("--run-plip", action="store_true")
+    local_ligplus().add_options(parser)
     return parser.parse_args()
 
 
@@ -854,6 +866,8 @@ def main() -> int:
     complex_pdb = args.complex_pdb
     plip_visuals: dict[str, str] = {}
     receptor_pdb = args.receptor_pdb or (args.receptor if args.receptor.suffix.lower() == ".pdb" else None)
+    ligplus = local_ligplus()
+    diagram = ligplus.render(args, receptor_pdb or args.receptor, docked_sdf, args.out_dir, args.pose_state)
     if args.run_pymol:
         if not receptor_pdb:
             raise ValueError("--run-pymol requires a PDB receptor or --receptor-pdb")
@@ -889,6 +903,7 @@ def main() -> int:
         )
 
     report_path = write_report(args.out_dir, args, backend, ranking, complex_pdb, plip_visuals)
+    ligplus.add_report(report_path, diagram)
     manifest = {
         "receptor": str(args.receptor.resolve()),
         "ligand": str(args.ligand.resolve()),
@@ -909,6 +924,7 @@ def main() -> int:
         "report": str(report_path.resolve()),
         "complex_pdb": str(complex_pdb.resolve()) if complex_pdb else None,
         **plip_visuals,
+        "ligplus": diagram,
         "commands": commands,
     }
     (args.out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

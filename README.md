@@ -26,6 +26,15 @@ ZY-AI4Bio 是工作流入口，不是新的对接算法或实验验证方法。�
 
 `zy-ai4bio` 是上述技能的统一路由。数据库查询、序列查看和结构查看还可与 Codex 中另行安装的生命科学数据库、文献和查看器技能协同使用；这些插件不随本仓库安装。
 
+## 分子对接与 LigPlot+ 二维相互作用图
+
+GNINA 对接和 DiffDock 构象分析会自动检测本机 LigPlot+（LigPlus），为选定的蛋白–小分子姿势绘制二维相互作用图。已有的 SDF 或带 Meeko 原子映射的 Vina PDBQT 也可直接补图。软件及许可证由用户自行准备，详见[本地配置、输入和结果说明](docs/ligplus.md)。
+
+```bash
+python scripts/ligplus.py --check
+python scripts/ligplus.py --receptor receptor.pdb --ligand docked.sdf --pose-state 1 --out-dir interactions
+```
+
 ## 网络药理学与八图绘制
 
 用 `$netpharm-analysis` 分析药物和疾病的共同候选基因，或从已完成的批次离线重绘。可处理单体和多成分，保留每条预测的来源、筛选阈值和原表行号。Windows 原生 Python 即可运行。

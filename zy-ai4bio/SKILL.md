@@ -29,6 +29,8 @@ For a Windows user who needs Linux-oriented local computation, use `zy-ai4bio-ws
 
 ## Routing
 
+- For protein–small-molecule docking, include a local LigPlot+ (LigPlus) 2D interaction diagram for the selected pose when available. For existing poses use `scripts/ligplus.py` in the installed router or repository root. Read `references/ligplus.md` when installed, or `docs/ligplus.md` in the repository. Keep the original scores, verify the chemical graph and compare HBPLUS and PLIP separately. Do not rerun docking just to redraw a diagram.
+
 Read `references/skill-map.md` when the task is broad, ambiguous, or involves more than one biology workflow.
 
 - For human network pharmacology (网药/网络药理学), drug–disease target overlap, STP and GeneCards table cleanup, STRING association networks, GO/KEGG enrichment, or redrawing the eight-figure gallery, use `netpharm-analysis`. Keep experimental activity separate from predicted targets. For an existing analysis, use the offline redraw entry point and a new output folder.

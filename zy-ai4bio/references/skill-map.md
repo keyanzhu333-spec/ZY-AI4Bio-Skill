@@ -4,6 +4,8 @@ Use this map to choose the right installed child skill. Prefer the narrowest ski
 
 ## Structural Biology And Drug Discovery
 
+For a 2D contact diagram (LigPlus / LigPlot+ / 二维相互作用图), use the installed router's `scripts/ligplus.py` with the matching receptor and one docked ligand pose. See the LigPlot+ guide in the installed references or the repository docs.
+
 | Need | Use skill | Notes |
 |---|---|---|
 | Human network pharmacology (网络药理学), compound–disease gene overlap, STRING PPI topology, cytoHubba score checks, GO/KEGG or eight-figure redraw | `netpharm-analysis` | Use the study's STP, GeneCards and identifier tables. Work offline with matching input snapshots or use authorized public APIs. An existing analysis can be replotted with `scripts/plots.py` inside this child skill. |

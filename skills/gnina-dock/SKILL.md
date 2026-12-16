@@ -14,6 +14,8 @@ author: 小猪莹(keyanzhu999)
 
 ## Overview
 
+The pipeline also tries local LigPlot+ after ranking, using the specified pose state. Inspect the LigPlot+ status in the manifest. Supply `--ligplus required` for a requested 2D deliverable, or `--ligplus off` to skip. For an existing pose, run `scripts/ligplus.py` from the installed skill or repository root. See `references/ligplus.md` after installation or `docs/ligplus.md` in the repository.
+
 Use GNINA for reproducible docking and CNN-based pose rescoring, then connect the selected pose to PyMOL visualization and PLIP interaction analysis. Keep the three signals separate:
 
 - `minimizedAffinity`: GNINA's empirical affinity-like score; more negative is better within the same setup.
