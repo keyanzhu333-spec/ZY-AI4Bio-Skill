@@ -2,9 +2,9 @@
 name: zy-ai4bio
 display_name: ZY-AI4Bio 生信科研工作流
 display_name_en: ZY-AI4Bio Biology Workflow Router
-description: AI-for-biology workflow router that coordinates Codex skills for network pharmacology, docking, screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases, and literature, plus Windows/WSL2 environment setup. Use for broad or multi-step structural biology and drug-discovery tasks, or when a Windows user needs the local scientific workflows prepared under WSL2.
-description_zh: 面向结构生物学与药物发现的 AI 工作流路由器，协调网络药理学、分子对接、虚拟筛选、复合物预测、分子动力学、抗体建模、可视化、数据库与文献检索等子技能，并支持 Windows/WSL2 环境搭建。适用于宽泛或多步骤的生信与药物发现任务。
-description_en: AI-for-biology workflow router coordinating human network pharmacology, molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, databases and literature skills, plus Windows/WSL2 setup. Use for broad or multi-step structural biology and drug-discovery tasks.
+description: Coordinate Codex workflows for life sciences and drug discovery. Use for human network pharmacology with single compounds or mixtures, including drug–disease target overlap, PPI networks, GO/KEGG enrichment and an eight-figure report. Also covers molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, database and literature searches, and Windows/WSL2 setup.
+description_zh: 面向生命科学与药物发现的 AI 技能集。支持单体和多成分网络药理学（网药）分析，可筛选并追溯药物与疾病的共同靶点，构建 PPI 网络，开展 GO/KEGG 富集分析，自动生成八张科研图。还支持分子对接、虚拟筛选、复合物预测、分子动力学、抗体建模、数据库与文献检索，以及 Windows/WSL2 环境配置。
+description_en: Coordinate Codex workflows for life sciences and drug discovery. Use for human network pharmacology with single compounds or mixtures, including drug–disease target overlap, PPI networks, GO/KEGG enrichment and an eight-figure report. Also covers molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, database and literature searches, and Windows/WSL2 setup.
 category: 科研/生物
 version: 1.0.0
 author: 小猪莹(keyanzhu999)

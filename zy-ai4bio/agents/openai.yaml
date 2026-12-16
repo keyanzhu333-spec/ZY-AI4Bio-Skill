@@ -1,6 +1,6 @@
 interface:
   display_name: "ZY-AI4bio"
-  short_description: "AI4Bio workflow router"
+  short_description: "网络药理学分析与八图绘制，支持分子对接、虚拟筛选、分子动力学和文献检索"
   default_prompt: "Use $zy-ai4bio to choose and run the right biology skill workflow."
 
 policy:
