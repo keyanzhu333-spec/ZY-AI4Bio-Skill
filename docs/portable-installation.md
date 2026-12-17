@@ -127,7 +127,8 @@ runs a small water box through four short stages and checkpoint continuation.
 It checks execution, not scientific convergence. `docs/ci/portability.yml`
 is an Actions template for Linux/Windows with Python 3.10/3.12. Enable it by
 copying it to `.github/workflows/portability.yml` with an account authorized to
-manage workflows. It is not active with the current publishing credential.
+manage workflows. The separate release workflow runs the offline tests on
+Linux and verifies the full ZIP before publishing. See [release instructions](releases/README.md).
 Native Windows passing wrapper tests would not mean Linux scientific engines
 can run there without WSL.
 

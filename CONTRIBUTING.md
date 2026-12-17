@@ -1,5 +1,7 @@
 # Contributing to ZYDock / 贡献指南
 
+每次正式版本更新，请同步修改 `zy-ai4bio/SKILL.md` 的版本号和对应的中文更新说明。合入 main 后自动发布带完整 ZIP 的 GitHub Release。详见[发版流程](docs/releases/README.md)。
+
 Thanks for your interest in improving ZYDock! Contributions of all kinds are welcome — bug reports, new scripts, documentation fixes, or ideas.
 
 感谢你有兴趣改进 ZYDock!欢迎各种形式的贡献 —— 报告 bug、新增脚本、修正文档或提出想法。

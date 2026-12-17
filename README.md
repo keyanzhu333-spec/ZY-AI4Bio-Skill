@@ -6,6 +6,12 @@
 
 ZY-AI4Bio 是工作流入口，不是新的对接算法或实验验证方法。仓库提供技能说明和脚本；科学软件、模型权重、API 凭据及大型化合物库需另行准备。
 
+[下载最新版完整技能包](https://github.com/keyanzhu333-spec/ZY-AI4Bio-Skill/releases/latest) · [技能列表](#能做什么) · [安装与更新](#安装) · [实例画廊](#实例画廊)
+
+[![06 · 胡芦巴碱与阿尔茨海默病共同候选基因的 KEGG 桑基气泡图](docs/figures/06-kegg.png)](docs/figures/06-kegg.png)
+
+**如何读这张图**　从左侧基因沿色带向右，可以看到它们共同命中的通路。气泡越大，命中基因越多。第一行的 5-羟色胺能突触命中 6 个基因，横坐标为 6/112，颜色表示 −log₁₀(FDR)。本图展示 19 条显著通路中的前 10 条。
+
 ## 能做什么
 
 | 研究任务 | 仓库内技能 | 需要另行准备 |
@@ -64,6 +70,8 @@ WSL2 准备完成后，在 Windows 版 Codex 设置中将 **Agent environment** 
 
 ## 安装
 
+可以直接从 [Releases](https://github.com/keyanzhu333-spec/ZY-AI4Bio-Skill/releases) 下载带版本号的完整技能包 ZIP，解压后进入包含 `scripts` 和 `skills` 的目录，运行 `python scripts/install_skills.py`。已有安装请使用 `python scripts/install_skills.py --update`。也可以按下方命令使用 Git。
+
 需要 Python 3.10 或更新版本和 Codex。以下命令在 Linux 或 WSL2 的 shell 中运行；Windows 环境准备见上节：
 
 ```bash
@@ -92,13 +100,13 @@ python3 scripts/check_environment.py --versions --json environment-report.json
 `python3 scripts/install_skills.py --update`。更新前自动备份旧技能，保留本机运行时和
 私有配置；下一轮 Codex 对话即可使用更新后的技能。
 
-本次更新内容见 [2026-10-20 更新记录](docs/updates/2026-10-20.md)。
+查看[历次版本与更新说明](https://github.com/keyanzhu333-spec/ZY-AI4Bio-Skill/releases)或[维护者发布指南](docs/releases/README.md)。
 
 完整的跨电脑部署、Windows/WSL2、外部数据和隐私规则见
 [可移植安装说明](docs/portable-installation.md)。
 
-已增加离线回归测试、Linux/Windows 自动测试配置模板，以及可单独运行的
-GROMACS 小水盒实跑测试。自动测试模板尚需有工作流权限的账号启用。
+每次发布前自动运行离线回归测试和可移植性检查。仓库还提供 Linux/Windows
+自动测试配置模板，以及可单独运行的 GROMACS 小水盒实跑测试。
 测试方法和各技能的软件安装入口均在上述说明中。
 安装技能文件与安装科学软件是两个步骤；运行前请在所选环境中检查依赖。
 
@@ -117,6 +125,48 @@ GROMACS 小水盒实跑测试。自动测试模板尚需有工作流权限的账
 > 为蛋白-小分子复合物建立 GROMACS 模拟项目，先检查拓扑并做短程测试，再分析轨迹。
 
 不同任务采用不同的结果目录。UniDock-Pro 筛选项目使用 `inputs/`、`docking/`、`report/`；分子动力学项目使用 `inputs/`、`simulation/`、`analysis/`。详见各技能的 `SKILL.md`。
+
+## 实例画廊
+
+下图来自同一组胡芦巴碱（TGN）与阿尔茨海默病（AD）教学案例。前八张由 [netpharm-analysis](skills/netpharm-analysis/SKILL.md) 绘制，第 06 张 KEGG 桑基气泡图见页首。点击图片可查看原图。
+
+| 01 · 化合物结构与预测性质 | 02 · 药物和疾病的共同基因 |
+|---|---|
+| [![胡芦巴碱与参照药多奈哌齐的结构](docs/figures/01-structures.png)](docs/figures/01-structures.png) | [![108 个预测基因与 307 个疾病基因交集为 14 个](docs/figures/02-overlap.png)](docs/figures/02-overlap.png) |
+
+**从原表到交集**　这个案例保留 SwissTargetPrediction 概率大于 0 的预测，以及 GeneCards 评分大于 10 的蛋白编码基因。两侧都按人源标准基因符号去重。图中 14 个共同基因占并集 401 个基因的 3.5%。
+
+| 03 · STRING 网络与 MCODE 模块 | 04 · 度与介数中心性 |
+|---|---|
+| [![14 个节点、30 条关联边与两个 MCODE 模块](docs/figures/03-ppi.png)](docs/figures/03-ppi.png) | [![按度值排序的中心性比较](docs/figures/04-centrality.png)](docs/figures/04-centrality.png) |
+
+**如何选候选靶点**　PTGS2、PPARG 和 ACHE 的度值分别为 9、8 和 7。度值统计网络中的直接邻居，不能用来推断配体结合强度。右图还显示了节点在最短路径上的作用。
+
+| 05 · GO 功能富集 | 07 · 胡芦巴碱的预测靶点 |
+|---|---|
+| [![GO 生物过程与分子功能的基因数及 FDR](docs/figures/05-go.png)](docs/figures/05-go.png) | [![共同基因的 SwissTargetPrediction 概率](docs/figures/07-targets.png)](docs/figures/07-targets.png) |
+
+**检查阈值的影响**　当药物端概率阈值提高到 0.1 以上，交集只剩 MAOB 和 PARP1。复合物亚基旁的星号表示它沿用了复合物的预测分值。GO 的细胞组分没有条目通过本次 FDR 筛选。
+
+### 08 · 从成分追踪到通路
+
+[![胡芦巴碱、14 个共同基因和 19 条 KEGG 通路的成员关系](docs/figures/08-pathways.png)](docs/figures/08-pathways.png)
+
+图中保留了没有命中显著通路的 TTR。紫色标出阿尔茨海默病通路，命中 PTGS2、AGER 和 NOS1。连线表示预测关联或通路成员关系，不能据此判断通路被激活还是抑制。
+
+### 对接实例 · 胡芦巴碱与人源 PPARG
+
+| 09 · PyMOL 整体构象 | 10 · 同一构象的局部接触 |
+|---|---|
+| [![PPARG 配体结合域与胡芦巴碱的预测姿势](docs/figures/09-complex.png)](docs/figures/09-complex.png) | [![Ser289 和 Tyr473 附近的候选氢键](docs/figures/10-pocket.png)](docs/figures/10-pocket.png) |
+
+结构来自 [PDB 5YCP](https://www.rcsb.org/structure/5YCP) 的 A 链。用 AutoDock Vina 1.2.7 和随机种子 42 得到首位姿势后，用 PyMOL 绘制整体和局部视图。原配体罗格列酮三次首位重对接的重原子 RMSD 为 2.32–2.61 Å，均高于本例的 2 Å 标准。该姿势仅用于演示候选接触的判读。
+
+### 11 · LigPlot+ 二维相互作用
+
+<a href="docs/figures/11-ligplot.png"><img src="docs/figures/11-ligplot.png" width="520" alt="LigPlot+ 绘制的胡芦巴碱与 PPARG 候选接触"></a>
+
+绿色虚线旁的数字为供受体距离（Å）。Ser289 和 Tyr473 在 HBPLUS 与 PLIP 中均被识别为候选氢键。Tyr327 仅被 HBPLUS 判为氢键，需结合氢位置和几何判据复核。
 
 ## 仓库结构
 

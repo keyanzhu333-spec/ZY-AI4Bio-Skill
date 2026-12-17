@@ -2,6 +2,7 @@
 """Scan publishable Git files for private machine paths, credentials, and binaries."""
 
 import argparse
+import hashlib
 import ipaddress
 import re
 import subprocess
@@ -40,19 +41,37 @@ def main():
     parser.add_argument("--staged", action="store_true", help="Scan Git index content")
     args = parser.parse_args()
     paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
+    def read_file(name):
+        if args.staged:
+            return subprocess.check_output(["git", "show", f":{name}"], cwd=ROOT)
+        return (ROOT / name).read_bytes()
+
+    # Only reviewed gallery PNGs at their exact path and digest may be published.
+    manifest = "docs/figures/SHA256SUMS"
+    reviewed = {}
+    if manifest in paths:
+        for line in read_file(manifest).decode("ascii").splitlines():
+            match = re.fullmatch(r"([a-f0-9]{64})  ([a-z0-9-]+\.png)", line)
+            if not match:
+                parser.error("Malformed gallery checksum")
+            reviewed["docs/figures/" + match[2]] = match[1]
     findings = []
     for name in filter(None, paths):
         path = Path(name)
         if EXCLUDED_PARTS.intersection(path.parts) or path.suffix in EXCLUDED_SUFFIXES or path.name in {".env", "credentials"}:
             findings.append(f"{name}: excluded runtime/private artifact")
             continue
-        data = (subprocess.check_output(["git", "show", f":{name}"], cwd=ROOT)
-                if args.staged else (ROOT / path).read_bytes())
+        data = read_file(name)
+        if name in reviewed:
+            if not data.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(data).hexdigest() != reviewed.pop(name):
+                findings.append(f"{name}: unreviewed gallery change")
+            continue
         if b"\0" in data:
             findings.append(f"{name}: binary file requires explicit publication review")
             continue
         for line, label in scan_text(data.decode("utf-8", errors="replace")):
             findings.append(f"{name}:{line}: {label}")
+    findings.extend(f"{name}: missing gallery image" for name in reviewed)
     for finding in findings:
         print(finding)
     print(f"Scanned {len(list(filter(None, paths)))} tracked files; {len(findings)} findings.")

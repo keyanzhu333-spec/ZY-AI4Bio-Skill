@@ -1,0 +1,65 @@
+name: Publish ZY-AI4Bio Skill
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'zy-ai4bio/SKILL.md'
+      - 'docs/releases/v*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: release-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the router version and avoid duplicate releases
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=$(python scripts/build_release.py --tag-only)
+          if gh release view "$tag" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/draft"; then
+            if grep -q true "$RUNNER_TEMP/draft"; then
+              echo "::error::A draft already exists for $tag. Review its assets before publication."
+              exit 1
+            fi
+            echo "$tag already published, skipping."
+            exit 0
+          fi
+          if git show-ref --verify --quiet "refs/tags/$tag" && [ "$(git rev-list -1 "$tag")" != "$GITHUB_SHA" ]; then
+            echo "::error::Existing tag $tag belongs to another commit."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Test and verify the release ZIP
+        if: steps.check.outputs.tag != ''
+        run: |
+          python scripts/check_portability.py
+          python -B -m unittest discover -s tests -v
+          python -B scripts/build_release.py
+          cd dist
+          sha256sum -c *.zip.sha256
+      - name: Publish version, notes and full skill bundle
+        if: steps.check.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.check.outputs.tag }}
+        run: |
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$(cat dist/title.txt)" \
+            --notes-file dist/notes.md "dist/ZY-AI4Bio-Skill-$TAG.zip" "dist/ZY-AI4Bio-Skill-$TAG.zip.sha256"
