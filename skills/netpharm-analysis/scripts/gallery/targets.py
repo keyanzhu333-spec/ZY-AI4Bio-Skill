@@ -62,48 +62,6 @@ def _fig_text(fig, x, y, message, size, width, bold=False, **kwargs):
     )
 
 
-def _disk_intersection(r1, r2, distance):
-    if distance >= r1 + r2:
-        return 0.0
-    if distance <= abs(r1 - r2):
-        return math.pi * min(r1, r2) ** 2
-
-    x1 = (distance ** 2 + r1 ** 2 - r2 ** 2) / (2 * distance)
-    x2 = distance - x1
-
-    def segment(radius, x):
-        ratio = max(-1.0, min(1.0, x / radius))
-        angle = math.acos(ratio)
-        if angle < 1e-3:
-            return radius ** 2 * (
-                2 * angle ** 3 / 3
-                - 2 * angle ** 5 / 15
-                + 4 * angle ** 7 / 315
-            )
-        return radius ** 2 * (
-            angle - math.sin(angle) * math.cos(angle)
-        )
-
-    return segment(r1, x1) + segment(r2, x2)
-
-
-def _disk_distance(r1, r2, target_area):
-    if target_area <= 0:
-        return r1 + r2 + 0.26
-    if target_area >= math.pi * min(r1, r2) ** 2:
-        return abs(r1 - r2) * 0.66
-
-    low, high = abs(r1 - r2), r1 + r2
-    for _ in range(90):
-        distance = (low + high) / 2
-        area = _disk_intersection(r1, r2, distance)
-        if area > target_area:
-            low = distance
-        else:
-            high = distance
-    return (low + high) / 2
-
-
 def venn(ctx):
     code = '02'
     stem = 'Fig02_Venn'
@@ -152,193 +110,42 @@ def venn(ctx):
     disease_only = disease - common
     drug_only = drug - common
 
-    r1 = 2.40 * math.sqrt(disease / max(disease, drug))
-    r2 = 2.40 * math.sqrt(drug / max(disease, drug))
-    target_area = math.pi * 2.40 ** 2 * common / max(disease, drug)
+    # Fixed geometry keeps all three labels visible even for disjoint or nested sets.
+    radius, offset, cy = 2.06, 1.28, -0.12
+    disease_circle = ax.add_patch(Circle(
+        (-offset, cy), radius, facecolor=left, edgecolor='none'
+    ))
+    ax.add_patch(Circle((offset, cy), radius, facecolor=right, edgecolor='none'))
+    lens = ax.add_patch(Circle((offset, cy), radius, facecolor=overlap, edgecolor='none'))
+    lens.set_clip_path(disease_circle)
+    for x in (-offset, offset):
+        ax.add_patch(Circle(
+            (x, cy), radius, fill=False, edgecolor='white', lw=2.2, zorder=4
+        ))
 
-    if disease and drug:
-        distance = _disk_distance(r1, r2, target_area)
-        lx, rx = 0.0, distance
-        center = (min(lx - r1, rx - r2) + max(lx + r1, rx + r2)) / 2
-        lx -= center
-        rx -= center
-    else:
-        distance = 0.0
-        lx = rx = 0.0
-
-    cy = -0.23
-    overlap_left = max(lx - r1, rx - r2)
-    overlap_right = min(lx + r1, rx + r2)
-    overlap_width = max(0.0, overlap_right - overlap_left)
-    mid = (overlap_left + overlap_right) / 2
-
-    left_interval = (lx - r1, min(lx + r1, rx - r2))
-    right_interval = (max(rx - r2, lx + r1), rx + r2)
-
-    if not drug:
-        left_interval = (lx - r1, lx + r1)
-    if not disease:
-        right_interval = (rx - r2, rx + r2)
+    centered = dict(ha='center', va='center', zorder=6)
+    for x, label, total, color in [
+        (-2.35, _text(ctx.disease), disease, left_ink),
+        (2.35, _text(ctx.drug), drug, right_ink)
+    ]:
+        _fit_text(ax, x, 2.78, f'● {label}', 13, 4.28, True, color=color, **centered)
+        _fit_text(ax, x, 2.43, f'n = {total:,}', 12, 4.28, color=MUTED, **centered)
 
     disease_label = f'{_text(ctx.disease)} only'
     drug_label = f'{_text(ctx.short) or _text(ctx.drug)} only'
-
-    def fits_region(interval, radius, count, label):
-        width = interval[1] - interval[0]
-        if count == 0:
-            return False
-        if radius < 0.93 or width < 1.25:
-            return False
-        return (
-            labelsize(label, 12, width - 0.22, True) >= 9
-            and labelsize(f'{count:,}', 32, width - 0.22, True) >= 18
-        )
-
-    internal = (
-        disease > 0
-        and drug > 0
-        and common > 0
-        and common < min(disease, drug)
-        and fits_region(left_interval, r1, disease_only, disease_label)
-        and fits_region(right_interval, r2, drug_only, drug_label)
-        and overlap_width >= 0.34
-        and labelsize(f'{common:,}', 17, overlap_width - 0.08, True) >= 11
-    )
-
-    if not internal:
-        scale = 0.78
-        cy = 0.23
-        lx *= scale
-        rx *= scale
-        r1 *= scale
-        r2 *= scale
-        mid *= scale
-
-    c1 = None
-    if disease:
-        c1 = Circle(
-            (lx, cy), r1, facecolor=left, edgecolor='none', zorder=1
-        )
-        ax.add_patch(c1)
-
-    if drug:
-        ax.add_patch(Circle(
-            (rx, cy), r2, facecolor=right, edgecolor='none', zorder=2
-        ))
-
-    if common and c1 is not None:
-        lens = Circle(
-            (rx, cy), r2, facecolor=overlap, edgecolor='none', zorder=3
-        )
-        ax.add_patch(lens)
-        lens.set_clip_path(c1)
-
-    for x, radius in ((lx, r1), (rx, r2)):
-        if radius > 0:
-            ax.add_patch(Circle(
-                (x, cy), radius, fill=False, edgecolor='white',
-                lw=min(2.2, radius * 24), zorder=4
-            ))
-
-    for x, label, total, color, swatch in [
-        (-2.77, _text(ctx.disease), disease, left_ink, left),
-        (2.77, _text(ctx.drug), drug, right_ink, right)
+    for x, label, count, color, width in [
+        (-radius, disease_label, disease_only, 'white', 2.28),
+        (0, 'Shared', common, 'white', 1.20),
+        (radius, drug_label, drug_only, INK, 2.28)
     ]:
-        extent=min(4.55, .10*13/labelsize(label,13,.10,True))
-        ax.add_patch(Circle(
-            (x - extent/2 - .18, 2.93), 0.085,
-            facecolor=swatch, edgecolor='none', zorder=5
-        ))
-        _fit_text(
-            ax, x, 2.93, label, 13, 4.55, True,
-            ha='center', va='center', color=color, zorder=6
-        )
-        ax.text(
-            x, 2.59, f'n = {total:,}', ha='center', va='center',
-            fontsize=12, color=MUTED, zorder=6
-        )
+        _fit_text(ax, x, cy + 0.55, label, 12, width, True, color=color, **centered)
+        _fit_text(ax, x, cy, f'{count:,}', 32, width, True, color=color, **centered)
+        _fit_text(ax, x, cy - 0.52, _pct(count, union), 13, width, color=color, **centered)
 
-    if internal:
-        for interval, n, label, color in [
-            (left_interval, disease_only, disease_label, 'white'),
-            (right_interval, drug_only, drug_label, INK)
-        ]:
-            x = sum(interval) / 2
-            width = interval[1] - interval[0] - 0.22
-            _fit_text(
-                ax, x, cy + 0.55, label, 12, width, True,
-                ha='center', va='center', color=color, zorder=6
-            )
-            _fit_text(
-                ax, x, cy, f'{n:,}', 32, width, True,
-                ha='center', va='center', color=color, zorder=6
-            )
-            _fit_text(
-                ax, x, cy - 0.52, _pct(n, union), 13, width,
-                ha='center', va='center', color=color, zorder=6
-            )
-
-        _fit_text(
-            ax, mid, cy, f'{common:,}', 17, overlap_width - 0.08, True,
-            color='white', ha='center', va='center', zorder=7
-        )
-
-        direction = 1 if mid >= 0 else -1
-        annotation = f'Shared genes  ·  {_pct(common, union)}'
-        ax.annotate(
-            annotation,
-            xy=(mid, cy - 0.28),
-            xytext=(mid + direction * 0.48, -2.60),
-            ha='left' if direction > 0 else 'right',
-            va='center',
-            fontsize=labelsize(annotation, 12.5, 5.04-abs(mid), True),
-            color=overlap, fontweight='bold', zorder=8,
-            bbox=dict(facecolor='white', edgecolor='none', pad=2.0),
-            arrowprops=dict(
-                arrowstyle='-', color=overlap,
-                connectionstyle='angle,angleA=180,angleB=90',
-                lw=1.3
-            )
-        )
-        footnote = (
-            f'Areas are proportional to gene counts. Percentages use '
-            f'the union of {union:,} genes as the denominator.'
-        )
-    else:
-        for x, label, count, color in [
-            (-3.65, disease_label, disease_only, left_ink),
-            (0.0, 'Shared genes', common, overlap),
-            (3.65, drug_label, drug_only, right_ink)
-        ]:
-            _fit_text(
-                ax, x, -1.91, label, 12, 3.35, True,
-                ha='center', va='center', color=color, zorder=7
-            )
-            _fit_text(
-                ax, x, -2.29, f'{count:,}', 23, 3.32, True,
-                ha='center', va='center', color=color, zorder=7
-            )
-            ax.text(
-                x, -2.66, _pct(count, union), fontsize=11.5,
-                ha='center', va='center', color=MUTED, zorder=7
-            )
-
-        if not disease or not drug:
-            note = 'The empty set has zero area.'
-        elif common == 0:
-            note = 'The sets are disjoint.'
-        elif common == disease == drug:
-            note = 'The two sets coincide.'
-        elif common == min(disease, drug):
-            note = 'The smaller set is entirely contained in the larger set.'
-        else:
-            note = 'External labels identify narrow or small regions.'
-
-        footnote = (
-            f'Areas are proportional to gene counts. {note} '
-            f'Percentages use the union of {union:,} genes.'
-        )
-
+    footnote = (
+        'Circle sizes are equal and schematic (not proportional to gene counts). '
+        f'Percentages use the union of {union:,} genes as the denominator.'
+    )
     finish(fig, stem, footnote)
 
 

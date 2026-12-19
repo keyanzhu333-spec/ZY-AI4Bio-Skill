@@ -6,7 +6,7 @@ description: Coordinate Codex workflows for life sciences and drug discovery. Us
 description_zh: 面向生命科学与药物发现的 AI 技能集。支持单体和多成分网络药理学（网药）分析，可筛选并追溯药物与疾病的共同靶点，构建 PPI 网络，开展 GO/KEGG 富集分析，自动生成八张科研图。还支持分子对接、虚拟筛选、复合物预测、分子动力学、抗体建模、数据库与文献检索，以及 Windows/WSL2 环境配置。
 description_en: Coordinate Codex workflows for life sciences and drug discovery. Use for human network pharmacology with single compounds or mixtures, including drug–disease target overlap, PPI networks, GO/KEGG enrichment and an eight-figure report. Also covers molecular docking, virtual screening, complex prediction, molecular dynamics, antibody modeling, visualization, database and literature searches, and Windows/WSL2 setup.
 category: 科研/生物
-version: 1.0.0
+version: 1.0.1
 author: 小猪莹(keyanzhu999)
 ---
 
